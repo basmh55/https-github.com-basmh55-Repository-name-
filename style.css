@@ -6,9 +6,12 @@
 body {
     margin: 0;
     font-family: Arial, sans-serif;
-    background-color: #f4f6fa;
-    color: #222;
+    background-color: #172554;
+    color: #white;
     direction: rtl;
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
 }
 
 header {
@@ -50,6 +53,8 @@ main {
     color: #222;
     padding: 45px 25px;
     min-height: 300px;
+    text-align:center;
+    flex:1;
 }
 
 .news-container {
