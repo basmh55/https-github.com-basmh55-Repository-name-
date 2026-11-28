@@ -29,18 +29,17 @@ header p {
 }
 
 nav {
-    background-color: white;
+    background-color: #172554;
     padding: 15px;
     text-align: center;
 }
 
 nav a {
-    color: #172554;
+    color: white;
     text-decoration: none;
     margin: 10px;
     font-weight: bold;
 }
-
 main {
     padding: 25px;
     text-align: center;
