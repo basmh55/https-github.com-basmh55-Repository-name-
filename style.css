@@ -13,6 +13,71 @@ body {
     flex-direction:column;
     min-height:100vh;
 }
+/* ترتيب لوحة التحكم */
+
+.admin-page main {
+    padding: 35px 20px !important;
+}
+
+.admin-page main h2 {
+    margin-bottom: 25px;
+}
+
+.admin-page #newsForm {
+    max-width: 650px;
+    margin: 0 auto 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.admin-page #newsForm label {
+    text-align: right;
+    margin-top: 8px;
+}
+
+.admin-page #newsForm input,
+.admin-page #newsForm textarea,
+.admin-page #newsForm select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+}
+
+.admin-page #newsForm textarea {
+    min-height: 120px;
+}
+
+.admin-page #newsForm button {
+    padding: 13px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 8px;
+    background-color: white;
+    color: #172554;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.admin-page main hr {
+    margin: 35px auto;
+    max-width: 850px;
+}
+
+.admin-page #adminNewsList {
+    max-width: 750px;
+    margin: 25px auto;
+}
+
+.admin-page #adminNewsList .news-item {
+    margin: 20px auto;
+    padding: 20px;
+    border: 1px solid white;
+    border-radius: 10px;
+    text-align: right;
+}
 
 
 
