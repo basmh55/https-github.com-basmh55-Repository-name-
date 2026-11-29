@@ -30,12 +30,14 @@ if (newsForm) {
     });
 }
 
-        const news = {
-            title: title,
-            content: content,
-            category: category,
-            date: new Date().toLocaleDateString("ar-SA")
-        };
+        
+       const news = {
+    title: title,
+    content: content,
+    category: category,
+    image: imageData,
+    date: new Date().toLocaleDateString("ar-SA")
+};
 
         let allNews = JSON.parse(localStorage.getItem("eshwaNews")) || [];
 
