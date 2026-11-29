@@ -126,13 +126,38 @@ text-decoration: none;
 margin: 10px;
 font-weight: bold;
 }
-main {
-background-color: white;
-color: #222;
-padding: 45px 25px;
-min-height: 300px;
-text-align:center;
-flex:1;
+/* تنسيق الصفحات الرئيسية والأخبار والأقسام */
+body:not(.admin-page) main {
+    background-color: #172554;
+    color: white;
+    padding: 35px 20px;
+    min-height: 300px;
+    text-align: center;
+    flex: 1;
+}
+
+body:not(.admin-page) main h2,
+body:not(.admin-page) main h3,
+body:not(.admin-page) main p,
+body:not(.admin-page) main small {
+    color: white;
+}
+
+body:not(.admin-page) .news-item {
+    background-color: #1e3a6d;
+    color: white;
+    border: 1px solid #64748b;
+    border-radius: 12px;
+    margin: 25px auto;
+    padding: 22px;
+    max-width: 750px;
+    text-align: right;
+}
+
+body:not(.admin-page) .news-item img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
 }
 
 .news-container {
