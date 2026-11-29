@@ -8,6 +8,7 @@ function goToPage(page) {
     window.location.href = page;
 }
 const newsForm = document.getElementById("newsForm");
+console.log("تم العثور على نموذج الأخبار");
 
 if (newsForm) {
     newsForm.addEventListener("submit", function(event) {
