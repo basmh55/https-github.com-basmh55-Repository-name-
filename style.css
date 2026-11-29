@@ -312,3 +312,22 @@ margin-top: 60px;
     color: #cbd5e1;
     margin-top: 12px;
 }
+
+
+/* زر قراءة تفاصيل الخبر */
+
+.read-more {
+    display: inline-block;
+    background-color: white;
+    color: #172554;
+    padding: 10px 22px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    margin-top: 15px;
+    transition: 0.3s;
+}
+
+.read-more:hover {
+    background-color: #dbeafe;
+}
