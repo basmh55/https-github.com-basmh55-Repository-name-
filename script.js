@@ -43,6 +43,7 @@ if (newsForm) {
         allNews.push(news);
 
         localStorage.setItem("eshwaNews", JSON.stringify(allNews));
+        renderAdminNews();
 
         alert("تمت إضافة الخبر بنجاح!");
 
@@ -73,3 +74,65 @@ if (newsList) {
         });
     }
 }
+function renderAdminNews() {
+    const adminNewsList = document.getElementById("adminNewsList");
+
+    if (!adminNewsList) return;
+
+    const allNews = JSON.parse(localStorage.getItem("eshwaNews")) || [];
+
+    if (allNews.length === 0) {
+        adminNewsList.innerHTML = "<p>لا توجد أخبار.</p>";
+        return;
+    }
+
+    adminNewsList.innerHTML = "";
+
+    allNews.forEach(function(news, index) {
+        adminNewsList.innerHTML += `
+            <div class="news-item">
+                <h3>${news.title}</h3>
+                <p>${news.content}</p>
+                <small>القسم: ${news.category}</small>
+
+                <button onclick="editNews(${index})">تعديل</button>
+                <button onclick="deleteNews(${index})">حذف</button>
+            </div>
+        `;
+    });
+}
+
+function deleteNews(index) {
+    let allNews = JSON.parse(localStorage.getItem("eshwaNews")) || [];
+
+    if (confirm("هل تريد حذف هذا الخبر؟")) {
+        allNews.splice(index, 1);
+        localStorage.setItem("eshwaNews", JSON.stringify(allNews));
+        renderAdminNews();
+    }
+}
+
+function editNews(index) {
+    let allNews = JSON.parse(localStorage.getItem("eshwaNews")) || [];
+    let news = allNews[index];
+
+    let newTitle = prompt("عدّل عنوان الخبر:", news.title);
+    if (newTitle === null) return;
+
+    let newContent = prompt("عدّل محتوى الخبر:", news.content);
+    if (newContent === null) return;
+
+    let newCategory = prompt("عدّل قسم الخبر:", news.category);
+    if (newCategory === null) return;
+
+    news.title = newTitle;
+    news.content = newContent;
+    news.category = newCategory;
+
+    localStorage.setItem("eshwaNews", JSON.stringify(allNews));
+    renderAdminNews();
+
+    alert("تم تعديل الخبر!");
+}
+
+renderAdminNews();
