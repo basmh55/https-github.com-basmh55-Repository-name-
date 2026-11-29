@@ -58,15 +58,18 @@ if (newsList) {
     if (allNews.length === 0) {
         newsList.innerHTML = "<p>لا توجد أخبار منشورة حاليًا.</p>";
     } else {
-        allNews.forEach(function(news) {
-            newsList.innerHTML += `
-                <div class="news-item">
-                    <h3>${news.title}</h3>
-                    <p>${news.content}</p>
-                    <small>القسم: ${news.category}</small>
-                    <p>${news.date}</p>
-                </div>
-            `;
-        });
-    }
+        newsList.innerHTML += `
+    <div class="news-item">
+
+        ${news.image ? `<img src="${news.image}" alt="صورة الخبر" style="width:100%; max-width:400px; border-radius:10px;">` : ""}
+
+        <h3>${news.title}</h3>
+
+        <p>${news.content}</p>
+
+        <small>القسم: ${news.category}</small>
+
+        <p>${news.date}</p>
+
+    </div>
 }
