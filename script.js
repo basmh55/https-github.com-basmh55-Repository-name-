@@ -1,4 +1,5 @@
 console.log("Welcome to ESHWA NEWS!");
+alert("JavaScript يعمل");
 
 function showMessage() {
     alert("Welcome to ESHWA NEWS");
