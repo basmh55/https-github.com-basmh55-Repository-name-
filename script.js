@@ -11,7 +11,7 @@ const newsForm = document.getElementById("newsForm");
 console.log("تم العثور على نموذج الأخبار");
 
 if (newsForm) {
-    newsForm.addEventListener("submit", function(event) {
+    newsForm.addEventListener("submit", async function(event) {
         event.preventDefault();
 
         const title = document.getElementById("title").value;
