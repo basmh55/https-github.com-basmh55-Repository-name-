@@ -129,7 +129,6 @@ function deleteNews(index) {
     let allNews = JSON.parse(localStorage.getItem("eshwaNews")) || [];
 
     if (index < 0 || index >= allNews.length) return;
-}
     if (confirm("هل تريد حذف هذا الخبر؟")) {
         allNews.splice(index, 1);
 
@@ -139,7 +138,7 @@ function deleteNews(index) {
 
         alert("تم حذف الخبر بنجاح!");
     }
-
+}
 // عرض أخبار القسم المختار
 const categoryNewsList = document.getElementById("categoryNewsList");
 
