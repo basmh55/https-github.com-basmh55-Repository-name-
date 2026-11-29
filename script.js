@@ -131,6 +131,53 @@ function editNews(index) {
 
     localStorage.setItem("eshwaNews", JSON.stringify(allNews));
     renderAdminNews();
+// عرض أخبار القسم المختار
+const categoryNewsList = document.getElementById("categoryNewsList");
+
+if (categoryNewsList) {
+    const params = new URLSearchParams(window.location.search);
+    const selectedCategory = params.get("category");
+
+    const selectedCategoryTitle = document.getElementById("selectedCategory");
+
+    if (!selectedCategory) {
+        selectedCategoryTitle.textContent = "أخبار القسم";
+        categoryNewsList.innerHTML = "<p>اختاري أحد الأقسام بالأعلى لعرض أخباره.</p>";
+    } else {
+        const categoryNames = {
+            "محلية": "أخبار محلية",
+            "عالمية": "أخبار عالمية",
+            "تقنية": "أخبار التقنية"
+        };
+
+        selectedCategoryTitle.textContent = categoryNames[selectedCategory] || "أخبار القسم";
+
+        const allNews = JSON.parse(localStorage.getItem("eshwaNews")) || [];
+
+        const filteredNews = allNews.filter(function(news) {
+            return news.category === selectedCategory;
+        });
+
+        if (filteredNews.length === 0) {
+            categoryNewsList.innerHTML = "<p>لا توجد أخبار في هذا القسم حاليًا.</p>";
+        } else {
+            categoryNewsList.innerHTML = "";
+
+            filteredNews.forEach(function(news) {
+                categoryNewsList.innerHTML += `
+                    <div class="news-item">
+                        ${news.image ? `<img src="${news.image}" alt="صورة الخبر" style="width:100%; max-width:400px; border-radius:10px;">` : ""}
+                        <h3>${news.title}</h3>
+                        <p>${news.content}</p>
+                        <small>القسم: ${news.category}</small>
+                        <p>${news.date || ""}</p>
+                    </div>
+                `;
+            });
+        }
+    }
+}
+
 
     alert("تم تعديل الخبر!");
 }
