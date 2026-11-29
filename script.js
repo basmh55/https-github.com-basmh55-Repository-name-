@@ -58,7 +58,7 @@ if (newsList) {
     if (allNews.length === 0) {
         newsList.innerHTML = "<p>لا توجد أخبار منشورة حاليًا.</p>";
     } else {
-        allNews.forEach(function(news) {
+        allNews.forEach(function(news.index) {
             newsList.innerHTML += `
                 <div class="news-item">
 
