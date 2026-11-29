@@ -126,6 +126,7 @@ function editNews(index) {
     alert("تم تعديل الخبر!");
 }
 function deleteNews(index) {
+    conso.log("تم تشغيل دالة الحذف",index);
     let allNews = JSON.parse(localStorage.getItem("eshwaNews")) || [];
 
     if (index < 0 || index >= allNews.length) return;
