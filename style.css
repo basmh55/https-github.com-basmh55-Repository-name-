@@ -1,18 +1,133 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+- {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  }
+  body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background-color: #172554;
+  color: #white;
+  direction: rtl;
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+  }
+
+.admin-page main {
+background-color: #172554 !important;
+color: white !important;
 }
+
+.admin-page main h2,
+.admin-page main label,
+.admin-page main p,
+.admin-page main small {
+color: white !important;
+}
+
+.admin-page main hr {
+border-color: white;
+}
+
+.admin-page main input,
+.admin-page main textarea,
+.admin-page main select {
+background-color: white;
+color: black;
+}
+/* تعديل ألوان النصوص */
+
 body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background-color: #172554;
-    color: white; 
-    direction: rtl;
-    display:flex;
-    flex-direction:column;
-    min-height:100vh;
+color: white;
 }
+
+h1, h2, h3, h4 {
+color: white;
+}
+
+main p,
+main small,
+main label {
+color: white;
+}
+
+.news-item {
+color: white;
+}
+
+header {
+background-color: #172554;
+
+color: white;  
+padding: 25px;  
+text-align: center;
+
+}
+
+header h1 {
+font-size: 30px;
+}
+
+header p {
+margin-top: 10px;
+}
+
+nav {
+background-color: #172554;
+padding: 15px;
+text-align: center;
+}
+
+nav a {
+color: white;
+text-decoration: none;
+margin: 10px;
+font-weight: bold;
+}
+main {
+background-color: white;
+color: #222;
+padding: 45px 25px;
+min-height: 300px;
+text-align:center;
+flex:1;
+}
+
+.news-container {
+max-width: 900px;
+margin: auto;
+}
+
+.news-item {
+margin: 30px auto;
+padding: 20px;
+max-width: 700px;
+}
+
+.news-item h3 {
+margin-bottom: 12px;
+}
+
+.news-item p {
+line-height: 1.8;
+}
+text-align: center;
+}
+
+main h2 {
+margin-bottom: 15px;
+}
+
+footer {
+background-color: #172554;
+color: white;
+padding: 15px;
+margin-top: 60px;
+}
+
+
+
 /* ترتيب لوحة التحكم */
 
 .admin-page main {
@@ -77,118 +192,4 @@ body {
     border: 1px solid white;
     border-radius: 10px;
     text-align: right;
-}
-
-
-
-admin-page main {
-    background-color: #172554 !important;
-    color: white !important;
-}
-
-.admin-page main h2,
-.admin-page main label,
-.admin-page main p,
-.admin-page main small {
-    color: white !important;
-}
-
-.admin-page main hr {
-    border-color: white;
-}
-
-.admin-page main input,
-.admin-page main textarea,
-.admin-page main select {
-    background-color: white;
-    color: black;
-}
-/* تعديل ألوان النصوص */
-
-body {
-    color: white;
-}
-
-h1, h2, h3, h4 {
-    color: white;
-}
-
-main p,
-main small,
-main label {
-    color: white;
-}
-
-.news-item {
-    color: white;
-}
-
-header {
-    background-color: #172554;
-
-
-    color: white;
-    padding: 25px;
-    text-align: center;
-}
-
-header h1 {
-    font-size: 30px;
-}
-
-header p {
-    margin-top: 10px;
-}
-
-nav {
-    background-color: #172554;
-    padding: 15px;
-    text-align: center;
-}
-
-nav a {
-    color: white;
-    text-decoration: none;
-    margin: 10px;
-    font-weight: bold;
-}
-main {
-    background-color: #172554;
-    color: #222;
-    padding: 45px 25px;
-    min-height: 300px;
-    text-align:center;
-    flex:1;
-}
-
-.news-container {
-    max-width: 900px;
-    margin: auto;
-}
-
-.news-item {
-    margin: 30px auto;
-    padding: 20px;
-    max-width: 700px;
-}
-
-.news-item h3 {
-    margin-bottom: 12px;
-}
-
-.news-item p {
-    line-height: 1.8;
-}
-    text-align: center;
-}
-
-main h2 {
-    margin-bottom: 15px;
-}
-
-footer {
-    background-color: #172554;
-    color: white;
-    padding: 15px;
-    margin-top: 60px;
 }
