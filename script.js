@@ -102,15 +102,6 @@ function renderAdminNews() {
     });
 }
 
-function deleteNews(index) {
-    let allNews = JSON.parse(localStorage.getItem("eshwaNews")) || [];
-
-    if (confirm("هل تريد حذف هذا الخبر؟")) {
-        allNews.splice(index, 1);
-        localStorage.setItem("eshwaNews", JSON.stringify(allNews));
-        renderAdminNews();
-    }
-}
 
 function editNews(index) {
     let allNews = JSON.parse(localStorage.getItem("eshwaNews")) || [];
@@ -131,6 +122,10 @@ function editNews(index) {
 
     localStorage.setItem("eshwaNews", JSON.stringify(allNews));
     renderAdminNews();
+
+    alert("تم تعديل الخبر!");
+}
+
 // عرض أخبار القسم المختار
 const categoryNewsList = document.getElementById("categoryNewsList");
 
@@ -150,7 +145,8 @@ if (categoryNewsList) {
             "تقنية": "أخبار التقنية"
         };
 
-        selectedCategoryTitle.textContent = categoryNames[selectedCategory] || "أخبار القسم";
+        selectedCategoryTitle.textContent =
+            categoryNames[selectedCategory] || "أخبار القسم";
 
         const allNews = JSON.parse(localStorage.getItem("eshwaNews")) || [];
 
@@ -159,7 +155,8 @@ if (categoryNewsList) {
         });
 
         if (filteredNews.length === 0) {
-            categoryNewsList.innerHTML = "<p>لا توجد أخبار في هذا القسم حاليًا.</p>";
+            categoryNewsList.innerHTML =
+                "<p>لا توجد أخبار في هذا القسم حاليًا.</p>";
         } else {
             categoryNewsList.innerHTML = "";
 
@@ -176,10 +173,6 @@ if (categoryNewsList) {
             });
         }
     }
-}
-
-
-    alert("تم تعديل الخبر!");
 }
 
 renderAdminNews();
