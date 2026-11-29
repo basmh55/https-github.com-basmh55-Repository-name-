@@ -16,7 +16,7 @@ body {
 
 
 
-.admin-page main {
+admin-page main {
     background-color: #172554 !important;
     color: white !important;
 }
@@ -88,7 +88,7 @@ nav a {
     font-weight: bold;
 }
 main {
-    background-color: white;
+    background-color: #172554;
     color: #222;
     padding: 45px 25px;
     min-height: 300px;
