@@ -34,3 +34,23 @@ if (newsForm) {
         newsForm.reset();
     });
 }
+const newsList = document.getElementById("newsList");
+
+if (newsList) {
+    const allNews = JSON.parse(localStorage.getItem("eshwaNews")) || [];
+
+    if (allNews.length === 0) {
+        newsList.innerHTML = "<p>لا توجد أخبار منشورة حاليًا.</p>";
+    } else {
+        allNews.forEach(function(news) {
+            newsList.innerHTML += `
+                <div class="news-item">
+                    <h3>${news.title}</h3>
+                    <p>${news.content}</p>
+                    <small>القسم: ${news.category}</small>
+                    <p>${news.date}</p>
+                </div>
+            `;
+        });
+    }
+}
