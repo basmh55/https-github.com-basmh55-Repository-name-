@@ -68,7 +68,9 @@ if (newsList) {
                     <p>${news.content}</p>
                     <small>القسم: ${news.category}</small>
                     <p>${news.date}</p>
-
+                     <a href="article.html?index=${index}" class="read-more">
+    اقرأ التفاصيل
+</a>
                 </div>
             `;
         });
