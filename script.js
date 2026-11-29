@@ -17,6 +17,18 @@ if (newsForm) {
         const title = document.getElementById("title").value;
         const content = document.getElementById("content").value;
         const category = document.getElementById("category").value;
+        const imageFile = document.getElementById("image").files[0];
+
+        let imageData = "";
+
+       if (imageFile) {
+       imageData = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(imageFile);
+    });
+}
 
         const news = {
             title: title,
@@ -34,9 +46,9 @@ if (newsForm) {
         alert("تمت إضافة الخبر بنجاح!");
 
         newsForm.reset();
-    });
-}
-const newsList = document.getElementById("newsList");
+           });
+          }
+       const newsList = document.getElementById("newsList");
 
 if (newsList) {
     const allNews = JSON.parse(localStorage.getItem("eshwaNews")) || [];
