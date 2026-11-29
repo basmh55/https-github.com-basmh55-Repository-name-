@@ -273,3 +273,42 @@ margin-top: 60px;
     border-radius: 10px;
     text-align: right;
 }
+/* تصميم بطاقات الأخبار المطور */
+
+.news-item {
+    background-color: #1e3a6d;
+    border: 1px solid #64748b;
+    border-radius: 14px;
+    padding: 20px;
+    margin: 25px auto;
+    max-width: 750px;
+    text-align: right;
+    color: white;
+    overflow: hidden;
+}
+
+.news-item img {
+    width: 100%;
+    max-width: 100%;
+    height: 240px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+.news-item h3 {
+    color: white;
+    font-size: 22px;
+    margin-bottom: 12px;
+}
+
+.news-item p {
+    color: white;
+    line-height: 1.9;
+}
+
+.news-item small {
+    display: block;
+    color: #cbd5e1;
+    margin-top: 12px;
+}
