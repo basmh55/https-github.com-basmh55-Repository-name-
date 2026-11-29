@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -24,26 +25,38 @@
     <h2>أقسام الأخبار</h2>
 
     <div class="news-container">
+
         <div class="news-item">
-            <h3>أخبار محلية</h3>
+            <h3><a href="category.html?category=محلية">أخبار محلية</a></h3>
             <p>أخبار المملكة والمستجدات المحلية.</p>
         </div>
 
         <div class="news-item">
-            <h3>أخبار عالمية</h3>
+            <h3><a href="category.html?category=عالمية">أخبار عالمية</a></h3>
             <p>أبرز الأحداث والأخبار حول العالم.</p>
         </div>
 
         <div class="news-item">
-            <h3>أخبار التقنية</h3>
+            <h3><a href="category.html?category=تقنية">أخبار التقنية</a></h3>
             <p>التقنية والابتكار والتطورات الرقمية.</p>
         </div>
+
     </div>
+
+    <hr>
+
+    <h2 id="selectedCategory">أخبار القسم</h2>
+
+    <div class="news-container" id="categoryNewsList">
+        <p>اختاري قسمًا لعرض أخباره.</p>
+    </div>
+
 </main>
 
 <footer>
     <p>جميع الحقوق محفوظة © ESHWA NEWS</p>
 </footer>
 
+<script src="script.js"></script>
 </body>
 </html>
