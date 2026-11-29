@@ -13,6 +13,31 @@ body {
     flex-direction:column;
     min-height:100vh;
 }
+
+
+
+.admin-page main {
+    background-color: #172554 !important;
+    color: white !important;
+}
+
+.admin-page main h2,
+.admin-page main label,
+.admin-page main p,
+.admin-page main small {
+    color: white !important;
+}
+
+.admin-page main hr {
+    border-color: white;
+}
+
+.admin-page main input,
+.admin-page main textarea,
+.admin-page main select {
+    background-color: white;
+    color: black;
+}
 /* تعديل ألوان النصوص */
 
 body {
