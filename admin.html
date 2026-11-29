@@ -21,21 +21,28 @@
 </nav>
 
 <main>
-    <h2>لوحة التحكم</h2>
+    <h2>إضافة خبر جديد</h2>
 
-    <div class="news-container">
-        <div class="news-item">
-            <h3>إدارة الأخبار</h3>
-            <p>إضافة الأخبار وتعديلها وإدارتها.</p>
-        </div>
+    <form id="newsForm">
 
-        <div class="news-item">
-            <h3>إدارة الأقسام</h3>
-            <p>تنظيم الأخبار حسب أقسام الموقع.</p>
-        </div>
-    </div>
+        <label>عنوان الخبر</label>
+        <input type="text" id="title" placeholder="اكتبي عنوان الخبر" required>
+
+        <label>محتوى الخبر</label>
+        <textarea id="content" placeholder="اكتبي تفاصيل الخبر" required></textarea>
+
+        <label>قسم الخبر</label>
+        <select id="category">
+            <option value="محلية">أخبار محلية</option>
+            <option value="عالمية">أخبار عالمية</option>
+            <option value="تقنية">أخبار التقنية</option>
+        </select>
+
+        <button type="submit">إضافة الخبر</button>
+
+    </form>
+
 </main>
-
 <footer>
     <p>جميع الحقوق محفوظة © ESHWA NEWS</p>
 </footer>
