@@ -9,35 +9,133 @@
 </head>
 <body>
 
-    <header class="profile-header">
-        <h1>ESHWA NEWS</h1>
-        <p>الملف الشخصي</p>
-    </header>
+<header class="profile-header">
+    <h1>ESHWA NEWS</h1>
+    <p>الملف الشخصي</p>
+</header>
 
-    <main class="profile-container">
+<main class="profile-container">
+    <section class="profile-card">
 
-        <section class="profile-card">
+        <div class="profile-avatar">
+            <span>👤</span>
+        </div>
 
-            <div class="profile-avatar">
-                <span>👤</span>
-            </div>
+        <h2 id="displayName">اسم المستخدم</h2>
+        <p class="profile-role" id="displayRole">مدير الموقع</p>
 
-            <h2>اسم المستخدم</h2>
-            <p class="profile-role">مدير الموقع</p>
+        <div class="profile-details">
+            <p><strong>البريد الإلكتروني:</strong>
+                <span id="displayEmail">user@example.com</span>
+            </p>
 
-            <div class="profile-details">
-                <p><strong>البريد الإلكتروني:</strong> user@example.com</p>
-                <p><strong>الاسم:</strong> اسم المستخدم</p>
-                <p><strong>الدور:</strong> مسؤول إدارة الأخبار</p>
-            </div>
+            <p><strong>الاسم:</strong>
+                <span id="displayFullName">اسم المستخدم</span>
+            </p>
 
-            <button class="edit-profile-btn">
-                تعديل الملف الشخصي
+            <p><strong>الدور:</strong>
+                <span id="displayUserRole">مسؤول إدارة الأخبار</span>
+            </p>
+        </div>
+
+        <button class="edit-profile-btn" id="editBtn">
+            تعديل الملف الشخصي
+        </button>
+
+        <form id="profileForm" style="display:none; margin-top:20px; text-align:right;">
+
+            <label>الاسم:</label>
+            <input type="text" id="nameInput" required
+            style="width:100%; padding:10px; margin:10px 0;">
+
+            <label>البريد الإلكتروني:</label>
+            <input type="email" id="emailInput" required
+            style="width:100%; padding:10px; margin:10px 0;">
+
+            <label>المسمى:</label>
+            <input type="text" id="roleInput" required
+            style="width:100%; padding:10px; margin:10px 0;">
+
+            <button type="submit" class="edit-profile-btn">
+                حفظ التعديلات
             </button>
 
-        </section>
+            <button type="button" id="cancelBtn"
+            class="edit-profile-btn">
+                إلغاء
+            </button>
 
-    </main>
+        </form>
+
+    </section>
+</main>
+
+<script>
+
+const editBtn = document.getElementById("editBtn");
+const profileForm = document.getElementById("profileForm");
+const cancelBtn = document.getElementById("cancelBtn");
+
+const nameInput = document.getElementById("nameInput");
+const emailInput = document.getElementById("emailInput");
+const roleInput = document.getElementById("roleInput");
+
+function loadProfile() {
+
+    const profile = JSON.parse(localStorage.getItem("eshwaProfile"));
+
+    if (profile) {
+        document.getElementById("displayName").textContent = profile.name;
+        document.getElementById("displayFullName").textContent = profile.name;
+        document.getElementById("displayEmail").textContent = profile.email;
+        document.getElementById("displayRole").textContent = profile.role;
+        document.getElementById("displayUserRole").textContent = profile.role;
+
+        nameInput.value = profile.name;
+        emailInput.value = profile.email;
+        roleInput.value = profile.role;
+    } else {
+        nameInput.value = "اسم المستخدم";
+        emailInput.value = "user@example.com";
+        roleInput.value = "مسؤول إدارة الأخبار";
+    }
+}
+
+editBtn.addEventListener("click", function() {
+    loadProfile();
+    profileForm.style.display = "block";
+    editBtn.style.display = "none";
+});
+
+cancelBtn.addEventListener("click", function() {
+    profileForm.style.display = "none";
+    editBtn.style.display = "inline-block";
+});
+
+profileForm.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const profile = {
+        name: nameInput.value,
+        email: emailInput.value,
+        role: roleInput.value
+    };
+
+    localStorage.setItem("eshwaProfile", JSON.stringify(profile));
+
+    loadProfile();
+
+    profileForm.style.display = "none";
+    editBtn.style.display = "inline-block";
+
+    alert("تم حفظ بيانات البروفايل بنجاح!");
+
+});
+
+loadProfile();
+
+</script>
 
 </body>
 </html>
