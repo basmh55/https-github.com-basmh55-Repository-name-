@@ -418,3 +418,23 @@ margin-top: 60px;
 .edit-profile-btn:hover {
     background: #1e40af;
 }
+/* تنسيق معلومات البروفايل */
+.profile-details {
+    background-color: #ffffff;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 20px;
+}
+
+.profile-details p {
+    color: #172554 !important;
+    margin: 12px 0;
+}
+
+.profile-details strong {
+    color: #172554 !important;
+}
+
+.profile-details span {
+    color: #334155 !important;
+}
