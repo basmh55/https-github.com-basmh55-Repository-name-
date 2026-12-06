@@ -408,7 +408,13 @@ margin-top: 60px;
     font-size: 16px;
     transition: 0.3s;
 }
-
+.profile-info,
+.profile-info p,
+.profile-info span,
+.profile-info strong,
+.profile-info label {
+    color: #172554 !important;
+}
 .edit-profile-btn:hover {
     background: #1e40af;
 }
