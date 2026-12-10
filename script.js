@@ -1,5 +1,29 @@
 console.log("Welcome to ESHWA NEWS!");
 
+// ===== إعدادات Firebase =====
+const firebaseConfig = {
+    apiKey: "AIzaSyDmGSzaVVnjT8lo8uO3qmL5xA_3IetKpkg",
+    authDomain: "eshwa-news.firebaseapp.com",
+    projectId: "eshwa-news",
+    storageBucket: "eshwa-news.firebasestorage.app",
+    messagingSenderId: "615282994119",
+    appId: "1:615282994119:web:9d641eb2ffc437338487e2"
+};
+
+const CATEGORIES = ["محلية", "عالمية", "تقنية"];
+
+// تحميل Firebase مرة وحدة وتشغيله
+const fbPromise = (async function () {
+    const base = "https://www.gstatic.com/firebasejs/10.14.1/";
+    const [appMod, fs, authMod] = await Promise.all([
+        import(base + "firebase-app.js"),
+        import(base + "firebase-firestore.js"),
+        import(base + "firebase-auth.js")
+    ]);
+    const app = appMod.initializeApp(firebaseConfig);
+    return { db: fs.getFirestore(app), auth: authMod.getAuth(app), fs: fs, authMod: authMod };
+})();
+
 // تنظيف النص قبل عرضه (حماية من XSS)
 function escapeHTML(value) {
     return String(value ?? "")
@@ -18,18 +42,40 @@ function goToPage(page) {
     window.location.href = page;
 }
 
-// قراءة الأخبار المحفوظة
-function getAllNews() {
-    return JSON.parse(localStorage.getItem("eshwaNews")) || [];
+// قراءة كل الأخبار (الأحدث أولاً)
+async function getAllNews() {
+    const { db, fs } = await fbPromise;
+    const q = fs.query(fs.collection(db, "news"), fs.orderBy("createdAt", "desc"));
+    const snap = await fs.getDocs(q);
+    return snap.docs.map(function (d) {
+        return { id: d.id, ...d.data() };
+    });
 }
 
-// حفظ الأخبار
-function saveAllNews(news) {
-    localStorage.setItem("eshwaNews", JSON.stringify(news));
+// تصغير الصورة قبل الحفظ
+function compressImage(file, maxSize = 900, quality = 0.75) {
+    return new Promise(function (resolve, reject) {
+        const reader = new FileReader();
+        reader.onerror = function () { reject(reader.error); };
+        reader.onload = function () {
+            const img = new Image();
+            img.onerror = function () { reject(new Error("تعذّر قراءة الصورة")); };
+            img.onload = function () {
+                const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+                const canvas = document.createElement("canvas");
+                canvas.width = Math.round(img.width * scale);
+                canvas.height = Math.round(img.height * scale);
+                canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL("image/jpeg", quality));
+            };
+            img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+    });
 }
 
 // تنسيق بطاقة الخبر
-function createNewsCard(news, index, showDetails = true) {
+function createNewsCard(news, showDetails = true) {
     return `
         <div class="news-item">
             ${news.image ? `
@@ -43,7 +89,7 @@ function createNewsCard(news, index, showDetails = true) {
             <p>${escapeHTML(news.date || "")}</p>
 
             ${showDetails ? `
-                <a href="article.html?index=${index}" class="read-more">
+                <a href="article.html?id=${encodeURIComponent(news.id)}" class="read-more">
                     اقرأ التفاصيل
                 </a>
             ` : ""}
@@ -51,13 +97,62 @@ function createNewsCard(news, index, showDetails = true) {
     `;
 }
 
-// إضافة خبر جديد من لوحة التحكم
+// ===== تسجيل دخول المدير =====
+async function setupAdminAuth() {
+    const loginBox = document.getElementById("loginBox");
+    const adminPanel = document.getElementById("adminPanel");
+    const authLoading = document.getElementById("authLoading");
+
+    if (!loginBox || !adminPanel) return;
+
+    const { auth, authMod } = await fbPromise;
+
+    authMod.onAuthStateChanged(auth, function (user) {
+        if (authLoading) authLoading.hidden = true;
+        loginBox.hidden = !!user;
+        adminPanel.hidden = !user;
+        if (user) renderAdminNews();
+    });
+
+    const loginForm = document.getElementById("loginForm");
+    const loginError = document.getElementById("loginError");
+
+    if (loginForm) {
+        loginForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            loginError.hidden = true;
+
+            const email = document.getElementById("loginEmail").value.trim();
+            const password = document.getElementById("loginPassword").value;
+
+            try {
+                await authMod.signInWithEmailAndPassword(auth, email, password);
+                loginForm.reset();
+            } catch (error) {
+                console.error(error);
+                loginError.textContent = "الإيميل أو كلمة السر غير صحيحة.";
+                loginError.hidden = false;
+            }
+        });
+    }
+
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    if (logoutBtn) {
+        logoutBtn.addEventListener("click", function () {
+            authMod.signOut(auth);
+        });
+    }
+}
+
+// ===== إضافة خبر جديد من لوحة التحكم =====
 const newsForm = document.getElementById("newsForm");
 
 if (newsForm) {
-    newsForm.addEventListener("submit", async function(event) {
+    newsForm.addEventListener("submit", async function (event) {
         event.preventDefault();
 
+        const submitBtn = newsForm.querySelector('button[type="submit"]');
         const title = document.getElementById("title").value.trim();
         const content = document.getElementById("content").value.trim();
         const category = document.getElementById("category").value;
@@ -68,138 +163,160 @@ if (newsForm) {
             return;
         }
 
-        let imageData = "";
+        submitBtn.disabled = true;
 
-        if (imageFile) {
-            imageData = await new Promise((resolve, reject) => {
-                const reader = new FileReader();
+        try {
+            let imageData = "";
 
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = () => reject(reader.error);
+            if (imageFile) {
+                imageData = await compressImage(imageFile);
 
-                reader.readAsDataURL(imageFile);
+                if (imageData.length > 900000) {
+                    alert("الصورة كبيرة، اختاري صورة أصغر.");
+                    return;
+                }
+            }
+
+            const { db, fs } = await fbPromise;
+
+            await fs.addDoc(fs.collection(db, "news"), {
+                title: title,
+                content: content,
+                category: category,
+                image: imageData,
+                date: new Date().toLocaleDateString("ar-SA"),
+                createdAt: fs.serverTimestamp()
             });
+
+            newsForm.reset();
+            await renderAdminNews();
+            alert("تمت إضافة الخبر بنجاح!");
+        } catch (error) {
+            console.error(error);
+            alert("تعذّر نشر الخبر. تأكدي من تسجيل الدخول ومن قواعد Firestore.");
+        } finally {
+            submitBtn.disabled = false;
         }
-
-        const news = {
-            title: title,
-            content: content,
-            category: category,
-            image: imageData,
-            date: new Date().toLocaleDateString("ar-SA")
-        };
-
-        const allNews = getAllNews();
-        allNews.push(news);
-
-        saveAllNews(allNews);
-
-        renderAdminNews();
-
-        alert("تمت إضافة الخبر بنجاح!");
-        newsForm.reset();
     });
 }
 
-// عرض الأخبار في الصفحة الرئيسية وصفحة الأخبار
-function renderNewsList() {
+// ===== عرض الأخبار في الرئيسية وصفحة الأخبار =====
+async function renderNewsList() {
     const newsList = document.getElementById("newsList");
 
     if (!newsList) return;
 
-    const allNews = getAllNews();
+    try {
+        const allNews = await getAllNews();
 
-    if (allNews.length === 0) {
-        newsList.innerHTML = "<p>لا توجد أخبار منشورة حاليًا.</p>";
-        return;
+        if (allNews.length === 0) {
+            newsList.innerHTML = "<p>لا توجد أخبار منشورة حاليًا.</p>";
+            return;
+        }
+
+        newsList.innerHTML = allNews.map(function (news) {
+            return createNewsCard(news);
+        }).join("");
+    } catch (error) {
+        console.error(error);
+        newsList.innerHTML = "<p>تعذّر تحميل الأخبار، حاولي مرة ثانية.</p>";
     }
-
-    newsList.innerHTML = "";
-
-    allNews.forEach(function(news, index) {
-        newsList.innerHTML += createNewsCard(news, index);
-    });
 }
 
-// عرض الأخبار في لوحة التحكم
-function renderAdminNews() {
+// ===== عرض الأخبار في لوحة التحكم =====
+async function renderAdminNews() {
     const adminNewsList = document.getElementById("adminNewsList");
 
     if (!adminNewsList) return;
 
-    const allNews = getAllNews();
+    try {
+        const allNews = await getAllNews();
 
-    if (allNews.length === 0) {
-        adminNewsList.innerHTML = "<p>لا توجد أخبار.</p>";
-        return;
+        if (allNews.length === 0) {
+            adminNewsList.innerHTML = "<p>لا توجد أخبار.</p>";
+            return;
+        }
+
+        adminNewsList.innerHTML = allNews.map(function (news) {
+            return `
+                <div class="news-item">
+                    ${news.image ? `
+                        <img src="${escapeHTML(news.image)}" alt="صورة الخبر"
+                        style="width:100%; max-width:300px; border-radius:10px;">
+                    ` : ""}
+
+                    <h3>${escapeHTML(news.title)}</h3>
+                    <p>${escapeHTML(news.content)}</p>
+                    <small>القسم: ${escapeHTML(news.category)}</small>
+                    <p>${escapeHTML(news.date || "")}</p>
+
+                    <button onclick="editNews('${escapeHTML(news.id)}')">تعديل</button>
+                    <button onclick="deleteNews('${escapeHTML(news.id)}')">حذف</button>
+                </div>
+            `;
+        }).join("");
+    } catch (error) {
+        console.error(error);
+        adminNewsList.innerHTML = "<p>تعذّر تحميل الأخبار.</p>";
     }
-
-    adminNewsList.innerHTML = "";
-
-    allNews.forEach(function(news, index) {
-        adminNewsList.innerHTML += `
-            <div class="news-item">
-                ${news.image ? `
-                    <img src="${escapeHTML(news.image)}" alt="صورة الخبر"
-                    style="width:100%; max-width:300px; border-radius:10px;">
-                ` : ""}
-
-                <h3>${escapeHTML(news.title)}</h3>
-                <p>${escapeHTML(news.content)}</p>
-                <small>القسم: ${escapeHTML(news.category)}</small>
-                <p>${escapeHTML(news.date || "")}</p>
-
-                <button onclick="editNews(${index})">تعديل</button>
-                <button onclick="deleteNews(${index})">حذف</button>
-            </div>
-        `;
-    });
 }
 
-// تعديل خبر
-function editNews(index) {
-    const allNews = getAllNews();
-    const news = allNews[index];
+// ===== تعديل خبر =====
+async function editNews(id) {
+    try {
+        const { db, fs } = await fbPromise;
+        const ref = fs.doc(db, "news", id);
+        const snap = await fs.getDoc(ref);
 
-    if (!news) return;
+        if (!snap.exists()) return;
 
-    const newTitle = prompt("عدّلي عنوان الخبر:", news.title);
-    if (newTitle === null) return;
+        const news = snap.data();
 
-    const newContent = prompt("عدّلي محتوى الخبر:", news.content);
-    if (newContent === null) return;
+        const newTitle = prompt("عدّلي عنوان الخبر:", news.title);
+        if (newTitle === null) return;
 
-    const newCategory = prompt("عدّلي قسم الخبر:", news.category);
-    if (newCategory === null) return;
+        const newContent = prompt("عدّلي محتوى الخبر:", news.content);
+        if (newContent === null) return;
 
-    news.title = newTitle.trim();
-    news.content = newContent.trim();
-    news.category = newCategory;
+        const newCategory = prompt("عدّلي قسم الخبر (محلية / عالمية / تقنية):", news.category);
+        if (newCategory === null) return;
 
-    saveAllNews(allNews);
-    renderAdminNews();
+        if (!CATEGORIES.includes(newCategory.trim())) {
+            alert("القسم لازم يكون: محلية أو عالمية أو تقنية.");
+            return;
+        }
 
-    alert("تم تعديل الخبر!");
+        await fs.updateDoc(ref, {
+            title: newTitle.trim(),
+            content: newContent.trim(),
+            category: newCategory.trim()
+        });
+
+        await renderAdminNews();
+        alert("تم تعديل الخبر!");
+    } catch (error) {
+        console.error(error);
+        alert("تعذّر تعديل الخبر.");
+    }
 }
 
-// حذف خبر
-function deleteNews(index) {
-    const allNews = getAllNews();
+// ===== حذف خبر =====
+async function deleteNews(id) {
+    if (!confirm("هل تريدين حذف هذا الخبر؟")) return;
 
-    if (index < 0 || index >= allNews.length) return;
-
-    if (confirm("هل تريدين حذف هذا الخبر؟")) {
-        allNews.splice(index, 1);
-
-        saveAllNews(allNews);
-        renderAdminNews();
-
+    try {
+        const { db, fs } = await fbPromise;
+        await fs.deleteDoc(fs.doc(db, "news", id));
+        await renderAdminNews();
         alert("تم حذف الخبر بنجاح!");
+    } catch (error) {
+        console.error(error);
+        alert("تعذّر حذف الخبر.");
     }
 }
 
-// عرض أخبار القسم المختار
-function renderCategoryNews() {
+// ===== عرض أخبار القسم المختار =====
+async function renderCategoryNews() {
     const categoryNewsList = document.getElementById("categoryNewsList");
 
     if (!categoryNewsList) return;
@@ -226,43 +343,53 @@ function renderCategoryNews() {
         return;
     }
 
-    const allNews = getAllNews();
+    try {
+        const allNews = await getAllNews();
 
-    const filteredNews = allNews
-        .map(function(news, index) {
-            return { news: news, index: index };
-        })
-        .filter(function(item) {
-            return item.news.category === selectedCategory;
+        const filteredNews = allNews.filter(function (news) {
+            return news.category === selectedCategory;
         });
 
-    if (filteredNews.length === 0) {
-        categoryNewsList.innerHTML =
-            "<p>لا توجد أخبار في هذا القسم حاليًا.</p>";
-        return;
+        if (filteredNews.length === 0) {
+            categoryNewsList.innerHTML =
+                "<p>لا توجد أخبار في هذا القسم حاليًا.</p>";
+            return;
+        }
+
+        categoryNewsList.innerHTML = filteredNews.map(function (news) {
+            return createNewsCard(news);
+        }).join("");
+    } catch (error) {
+        console.error(error);
+        categoryNewsList.innerHTML = "<p>تعذّر تحميل الأخبار، حاولي مرة ثانية.</p>";
     }
-
-    categoryNewsList.innerHTML = "";
-
-    filteredNews.forEach(function(item) {
-        categoryNewsList.innerHTML +=
-            createNewsCard(item.news, item.index);
-    });
 }
 
-// عرض تفاصيل الخبر
-function renderArticleDetails() {
+// ===== عرض تفاصيل الخبر =====
+async function renderArticleDetails() {
     const articleDetails = document.getElementById("articleDetails");
 
     if (!articleDetails) return;
 
     const params = new URLSearchParams(window.location.search);
-    const index = Number(params.get("index"));
+    const id = params.get("id");
 
-    const allNews = getAllNews();
-    const news = allNews[index];
+    if (!id) {
+        articleDetails.innerHTML = "<p>عذرًا، الخبر غير موجود.</p>";
+        return;
+    }
 
-    if (params.has("index") && news) {
+    try {
+        const { db, fs } = await fbPromise;
+        const snap = await fs.getDoc(fs.doc(db, "news", id));
+
+        if (!snap.exists()) {
+            articleDetails.innerHTML = "<p>عذرًا، الخبر غير موجود.</p>";
+            return;
+        }
+
+        const news = snap.data();
+
         articleDetails.innerHTML = `
             <div class="news-item">
                 ${news.image ? `
@@ -276,15 +403,14 @@ function renderArticleDetails() {
                 <p>تاريخ النشر: ${escapeHTML(news.date || "")}</p>
             </div>
         `;
-    } else {
-        articleDetails.innerHTML =
-            "<p>عذرًا، الخبر غير موجود.</p>";
+    } catch (error) {
+        console.error(error);
+        articleDetails.innerHTML = "<p>تعذّر تحميل الخبر.</p>";
     }
 }
 
 // تشغيل وظائف الصفحات
+setupAdminAuth();
 renderNewsList();
-renderAdminNews();
 renderCategoryNews();
 renderArticleDetails();
-
