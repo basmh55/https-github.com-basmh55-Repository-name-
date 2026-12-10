@@ -1,5 +1,14 @@
-
 console.log("Welcome to ESHWA NEWS!");
+
+// تنظيف النص قبل عرضه (حماية من XSS)
+function escapeHTML(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
 
 function showMessage() {
     alert("Welcome to ESHWA NEWS");
@@ -24,14 +33,14 @@ function createNewsCard(news, index, showDetails = true) {
     return `
         <div class="news-item">
             ${news.image ? `
-                <img src="${news.image}" alt="صورة الخبر"
+                <img src="${escapeHTML(news.image)}" alt="صورة الخبر"
                 style="width:100%; max-width:400px; border-radius:10px;">
             ` : ""}
 
-            <h3>${news.title}</h3>
-            <p>${news.content}</p>
-            <small>القسم: ${news.category}</small>
-            <p>${news.date || ""}</p>
+            <h3>${escapeHTML(news.title)}</h3>
+            <p>${escapeHTML(news.content)}</p>
+            <small>القسم: ${escapeHTML(news.category)}</small>
+            <p>${escapeHTML(news.date || "")}</p>
 
             ${showDetails ? `
                 <a href="article.html?index=${index}" class="read-more">
@@ -131,14 +140,14 @@ function renderAdminNews() {
         adminNewsList.innerHTML += `
             <div class="news-item">
                 ${news.image ? `
-                    <img src="${news.image}" alt="صورة الخبر"
+                    <img src="${escapeHTML(news.image)}" alt="صورة الخبر"
                     style="width:100%; max-width:300px; border-radius:10px;">
                 ` : ""}
 
-                <h3>${news.title}</h3>
-                <p>${news.content}</p>
-                <small>القسم: ${news.category}</small>
-                <p>${news.date || ""}</p>
+                <h3>${escapeHTML(news.title)}</h3>
+                <p>${escapeHTML(news.content)}</p>
+                <small>القسم: ${escapeHTML(news.category)}</small>
+                <p>${escapeHTML(news.date || "")}</p>
 
                 <button onclick="editNews(${index})">تعديل</button>
                 <button onclick="deleteNews(${index})">حذف</button>
@@ -257,14 +266,14 @@ function renderArticleDetails() {
         articleDetails.innerHTML = `
             <div class="news-item">
                 ${news.image ? `
-                    <img src="${news.image}" alt="صورة الخبر"
+                    <img src="${escapeHTML(news.image)}" alt="صورة الخبر"
                     style="width:100%; max-width:600px; border-radius:10px;">
                 ` : ""}
 
-                <h2>${news.title}</h2>
-                <p>${news.content}</p>
-                <small>القسم: ${news.category}</small>
-                <p>تاريخ النشر: ${news.date || ""}</p>
+                <h2>${escapeHTML(news.title)}</h2>
+                <p>${escapeHTML(news.content)}</p>
+                <small>القسم: ${escapeHTML(news.category)}</small>
+                <p>تاريخ النشر: ${escapeHTML(news.date || "")}</p>
             </div>
         `;
     } else {
