@@ -17,46 +17,74 @@
     <a href="index.html">الرئيسية</a>
     <a href="news.html">الأخبار</a>
     <a href="category.html">الأقسام</a>
-    <a href="admin.html">لوحة التحكم</a>
+    <a href="admin.html" class="active">لوحة التحكم</a>
 </nav>
 
 <main>
-    <h2>إضافة خبر جديد</h2>
 
-    <form id="newsForm">
+    <p id="authLoading">جاري التحقق من تسجيل الدخول...</p>
 
-        <label>عنوان الخبر</label>
-        <input type="text" id="title" placeholder="اكتبي عنوان الخبر" required>
+    <!-- تسجيل دخول المدير -->
+    <section id="loginBox" hidden>
+        <h2>تسجيل دخول المدير</h2>
 
-        <label>محتوى الخبر</label>
-        <textarea id="content" placeholder="اكتبي تفاصيل الخبر" required></textarea>
-        <label>صورة الخبر</label>
-        <input type="file" id="image" accept="image/*">
+        <form id="loginForm">
+            <label for="loginEmail">الإيميل</label>
+            <input type="email" id="loginEmail" autocomplete="username" required>
 
-        <label>قسم الخبر</label>
-        <select id="category">
-            <option value="محلية">أخبار محلية</option>
-            <option value="عالمية">أخبار عالمية</option>
-            <option value="تقنية">أخبار التقنية</option>
-        </select>
+            <label for="loginPassword">كلمة السر</label>
+            <input type="password" id="loginPassword" autocomplete="current-password" required>
 
-        <button type="submit">إضافة الخبر</button>
+            <p id="loginError" class="error-msg" hidden></p>
 
-    </form>    
+            <button type="submit">دخول</button>
+        </form>
+    </section>
 
-    <hr>
+    <!-- لوحة التحكم (تظهر بعد تسجيل الدخول) -->
+    <section id="adminPanel" hidden>
 
-    <h2>إدارة الأخبار المنشورة</h2>
+        <button id="logoutBtn" type="button">تسجيل الخروج</button>
 
-    <div id="adminNewsList">
-        <p>جاري تحميل الأخبار...</p>
-    </div>
+        <h2>إضافة خبر جديد</h2>
+
+        <form id="newsForm">
+
+            <label>عنوان الخبر</label>
+            <input type="text" id="title" placeholder="اكتبي عنوان الخبر" required>
+
+            <label>محتوى الخبر</label>
+            <textarea id="content" placeholder="اكتبي تفاصيل الخبر" required></textarea>
+
+            <label>صورة الخبر</label>
+            <input type="file" id="image" accept="image/*">
+
+            <label>قسم الخبر</label>
+            <select id="category">
+                <option value="محلية">أخبار محلية</option>
+                <option value="عالمية">أخبار عالمية</option>
+                <option value="تقنية">أخبار التقنية</option>
+            </select>
+
+            <button type="submit">إضافة الخبر</button>
+
+        </form>
+
+        <hr>
+
+        <h2>إدارة الأخبار المنشورة</h2>
+
+        <div id="adminNewsList">
+            <p>جاري تحميل الأخبار...</p>
+        </div>
+
+    </section>
 
 </main>
+
 <footer>
     <p>جميع الحقوق محفوظة © ESHWA NEWS</p>
 </footer>
-
 
 <script src="script.js"></script>
 </body>
