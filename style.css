@@ -1,21 +1,19 @@
-
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
 
 :root {
     --bg: #f4f6fb;
     --card: #ffffff;
     --text: #1c2333;
     --muted: #6b7280;
+    --border: #e2e8f0;
     --primary: #c8102e;
+    --primary-dark: #a00d25;
     --dark: #0f172a;
     --radius: 14px;
     --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
 }
 
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
     font-family: 'Tajawal', Tahoma, sans-serif;
@@ -35,17 +33,8 @@ header {
     padding: 36px 16px 28px;
     border-bottom: 4px solid var(--primary);
 }
-
-header h1 {
-    font-size: 2.4rem;
-    font-weight: 800;
-    letter-spacing: 2px;
-}
-
-header p {
-    color: #cbd5e1;
-    margin-top: 4px;
-}
+header h1 { font-size: 2.4rem; font-weight: 800; letter-spacing: 2px; }
+header p { color: #cbd5e1; margin-top: 4px; }
 
 /* ===== Navigation ===== */
 nav {
@@ -60,7 +49,6 @@ nav {
     background: var(--card);
     box-shadow: var(--shadow);
 }
-
 nav a {
     text-decoration: none;
     color: var(--text);
@@ -69,12 +57,7 @@ nav a {
     border-radius: 999px;
     transition: background 0.2s, color 0.2s;
 }
-
-nav a:hover,
-nav a.active {
-    background: var(--primary);
-    color: #fff;
-}
+nav a:hover, nav a.active { background: var(--primary); color: #fff; }
 
 /* ===== Main ===== */
 main {
@@ -84,20 +67,27 @@ main {
     margin: 28px auto;
     padding: 0 16px;
 }
-
-.news-container h2 {
-    font-size: 1.6rem;
-    margin-bottom: 18px;
+main h2 {
+    font-size: 1.5rem;
+    margin-bottom: 14px;
     padding-right: 12px;
     border-right: 5px solid var(--primary);
 }
+main > p { color: var(--muted); margin-bottom: 18px; }
+
+hr {
+    border: none;
+    height: 1px;
+    background: var(--border);
+    margin: 32px 0;
+}
 
 /* ===== News cards ===== */
-#newsList {
+.news-container, #newsList, #adminNewsList {
     display: grid;
     gap: 16px;
-    margin-bottom: 16px;
 }
+.news-container { margin-bottom: 8px; }
 
 .news-item {
     background: var(--card);
@@ -106,20 +96,30 @@ main {
     box-shadow: var(--shadow);
     transition: transform 0.2s, box-shadow 0.2s;
 }
-
 .news-item:hover {
     transform: translateY(-4px);
     box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
 }
-
-.news-item h3 {
-    font-size: 1.2rem;
-    margin-bottom: 6px;
+.news-item img {
+    display: block;
+    height: auto;
+    margin-bottom: 14px;
+    border-radius: 10px;
 }
-
-.news-item p {
-    color: var(--muted);
+.news-item h2, .news-item h3 { margin-bottom: 6px; border: none; padding: 0; }
+.news-item h3 { font-size: 1.2rem; }
+.news-item p { color: var(--muted); }
+.news-item small {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 0.8rem;
+    color: var(--primary);
+    background: rgba(200, 16, 46, 0.08);
+    padding: 1px 12px;
+    border-radius: 999px;
 }
+.news-item h3 a { color: inherit; text-decoration: none; }
+.news-item h3 a:hover { color: var(--primary); }
 
 .news-date {
     display: inline-block;
@@ -130,6 +130,91 @@ main {
     padding: 2px 12px;
     border-radius: 999px;
 }
+
+/* ===== Read more link ===== */
+.read-more {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 6px 18px;
+    background: var(--primary);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.9rem;
+    border-radius: 999px;
+    transition: background 0.2s;
+}
+.read-more:hover { background: var(--primary-dark); }
+
+/* ===== Forms (admin) ===== */
+form {
+    background: var(--card);
+    padding: 24px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+label {
+    display: block;
+    font-weight: 700;
+    margin: 14px 0 6px;
+}
+label:first-child { margin-top: 0; }
+
+input[type="text"], textarea, select {
+    width: 100%;
+    font-family: inherit;
+    font-size: 1rem;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #f8fafc;
+    color: var(--text);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+textarea { min-height: 140px; resize: vertical; }
+input[type="text"]:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.15);
+    background: #fff;
+}
+input[type="file"] {
+    width: 100%;
+    padding: 10px;
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    background: #f8fafc;
+    font-family: inherit;
+}
+
+/* ===== Buttons ===== */
+button {
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    padding: 9px 22px;
+    border-radius: 999px;
+    background: var(--dark);
+    color: #fff;
+    transition: background 0.2s, transform 0.1s;
+}
+button:hover { background: #1e293b; }
+button:active { transform: scale(0.97); }
+
+form button[type="submit"] {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    font-size: 1.05rem;
+    background: var(--primary);
+}
+form button[type="submit"]:hover { background: var(--primary-dark); }
+
+.news-item button { margin: 12px 0 0 8px; }
+button[onclick^="deleteNews"] { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+button[onclick^="deleteNews"]:hover { background: var(--primary); color: #fff; }
 
 /* ===== Footer ===== */
 footer {
@@ -142,12 +227,7 @@ footer {
 
 /* ===== Mobile ===== */
 @media (max-width: 600px) {
-    header h1 {
-        font-size: 1.8rem;
-    }
-
-    nav a {
-        padding: 6px 12px;
-        font-size: 0.9rem;
-    }
+    header h1 { font-size: 1.8rem; }
+    nav a { padding: 6px 12px; font-size: 0.9rem; }
+    form { padding: 16px; }
 }
