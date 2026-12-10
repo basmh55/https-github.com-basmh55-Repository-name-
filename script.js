@@ -287,3 +287,4 @@ renderNewsList();
 renderAdminNews();
 renderCategoryNews();
 renderArticleDetails();
+
