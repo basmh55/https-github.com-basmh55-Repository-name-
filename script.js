@@ -34,6 +34,55 @@ function escapeHTML(value) {
         .replace(/'/g, "&#39;");
 }
 
+// إشعار أنيق بدل alert
+function toast(message, type = "success") {
+    let host = document.getElementById("toastHost");
+
+    if (!host) {
+        host = document.createElement("div");
+        host.id = "toastHost";
+        document.body.appendChild(host);
+    }
+
+    const el = document.createElement("div");
+    el.className = "toast " + type;
+    el.setAttribute("role", "status");
+    el.textContent = message;
+    host.appendChild(el);
+
+    setTimeout(function () {
+        el.classList.add("out");
+        setTimeout(function () { el.remove(); }, 300);
+    }, 3200);
+}
+
+// هيكل تحميل متحرك (Skeleton)
+function showSkeleton(el, count = 3) {
+    el.innerHTML = Array.from({ length: count }, function () {
+        return `
+            <div class="news-item skeleton-card">
+                <div class="sk sk-img"></div>
+                <div class="sk sk-line w70"></div>
+                <div class="sk sk-line"></div>
+                <div class="sk sk-line w50"></div>
+            </div>`;
+    }).join("");
+}
+
+// رسالة حالة (فاضي / خطأ) بشكل مرتب
+function showState(el, icon, text) {
+    const retry = icon === "⚠️"
+        ? '<button type="button" onclick="location.reload()">إعادة المحاولة</button>'
+        : "";
+
+    el.innerHTML = `
+        <div class="state-box">
+            <span>${icon}</span>
+            <p>${text}</p>
+            ${retry}
+        </div>`;
+}
+
 function showMessage() {
     alert("Welcome to ESHWA NEWS");
 }
@@ -77,7 +126,7 @@ function compressImage(file, maxSize = 900, quality = 0.75) {
 // تنسيق بطاقة الخبر
 function createNewsCard(news, showDetails = true) {
     return `
-        <div class="news-item">
+        <div class="news-item" style="view-transition-name: news-${escapeHTML(news.id)}">
             ${news.image ? `
                 <img src="${escapeHTML(news.image)}" alt="صورة الخبر"
                 style="width:100%; max-width:400px; border-radius:10px;">
@@ -104,6 +153,8 @@ async function setupAdminAuth() {
     const authLoading = document.getElementById("authLoading");
 
     if (!loginBox || !adminPanel) return;
+
+    if (authLoading) authLoading.innerHTML = '<span class="spinner"></span> جاري التحقق من تسجيل الدخول...';
 
     const { auth, authMod } = await fbPromise;
 
@@ -159,7 +210,7 @@ if (newsForm) {
         const imageFile = document.getElementById("image").files[0];
 
         if (!title || !content || !category) {
-            alert("فضلاً، املئي جميع البيانات.");
+            toast("فضلاً، املئي جميع البيانات.", "error");
             return;
         }
 
@@ -172,7 +223,7 @@ if (newsForm) {
                 imageData = await compressImage(imageFile);
 
                 if (imageData.length > 900000) {
-                    alert("الصورة كبيرة، اختاري صورة أصغر.");
+                    toast("الصورة كبيرة، اختاري صورة أصغر.", "error");
                     return;
                 }
             }
@@ -190,10 +241,10 @@ if (newsForm) {
 
             newsForm.reset();
             await renderAdminNews();
-            alert("تمت إضافة الخبر بنجاح!");
+            toast("تمت إضافة الخبر بنجاح 🎉");
         } catch (error) {
             console.error(error);
-            alert("تعذّر نشر الخبر. تأكدي من تسجيل الدخول ومن قواعد Firestore.");
+            toast("تعذّر نشر الخبر. تأكدي من تسجيل الدخول.", "error");
         } finally {
             submitBtn.disabled = false;
         }
@@ -206,11 +257,13 @@ async function renderNewsList() {
 
     if (!newsList) return;
 
+    showSkeleton(newsList);
+
     try {
         const allNews = await getAllNews();
 
         if (allNews.length === 0) {
-            newsList.innerHTML = "<p>لا توجد أخبار منشورة حاليًا.</p>";
+            showState(newsList, "📰", "لا توجد أخبار منشورة حاليًا.");
             return;
         }
 
@@ -219,7 +272,7 @@ async function renderNewsList() {
         }).join("");
     } catch (error) {
         console.error(error);
-        newsList.innerHTML = "<p>تعذّر تحميل الأخبار، حاولي مرة ثانية.</p>";
+        showState(newsList, "⚠️", "تعذّر تحميل الأخبار، حاولي مرة ثانية.");
     }
 }
 
@@ -229,11 +282,14 @@ async function renderAdminNews() {
 
     if (!adminNewsList) return;
 
+    if (!adminNewsList.dataset.loaded) showSkeleton(adminNewsList);
+    adminNewsList.dataset.loaded = "1";
+
     try {
         const allNews = await getAllNews();
 
         if (allNews.length === 0) {
-            adminNewsList.innerHTML = "<p>لا توجد أخبار.</p>";
+            showState(adminNewsList, "📰", "لا توجد أخبار.");
             return;
         }
 
@@ -257,7 +313,7 @@ async function renderAdminNews() {
         }).join("");
     } catch (error) {
         console.error(error);
-        adminNewsList.innerHTML = "<p>تعذّر تحميل الأخبار.</p>";
+        showState(adminNewsList, "⚠️", "تعذّر تحميل الأخبار.");
     }
 }
 
@@ -282,7 +338,7 @@ async function editNews(id) {
         if (newCategory === null) return;
 
         if (!CATEGORIES.includes(newCategory.trim())) {
-            alert("القسم لازم يكون: محلية أو عالمية أو تقنية.");
+            toast("القسم لازم يكون: محلية أو عالمية أو تقنية.", "error");
             return;
         }
 
@@ -293,10 +349,10 @@ async function editNews(id) {
         });
 
         await renderAdminNews();
-        alert("تم تعديل الخبر!");
+        toast("تم تعديل الخبر ✓");
     } catch (error) {
         console.error(error);
-        alert("تعذّر تعديل الخبر.");
+        toast("تعذّر تعديل الخبر.", "error");
     }
 }
 
@@ -308,10 +364,10 @@ async function deleteNews(id) {
         const { db, fs } = await fbPromise;
         await fs.deleteDoc(fs.doc(db, "news", id));
         await renderAdminNews();
-        alert("تم حذف الخبر بنجاح!");
+        toast("تم حذف الخبر ✓");
     } catch (error) {
         console.error(error);
-        alert("تعذّر حذف الخبر.");
+        toast("تعذّر حذف الخبر.", "error");
     }
 }
 
@@ -320,6 +376,8 @@ async function renderCategoryNews() {
     const categoryNewsList = document.getElementById("categoryNewsList");
 
     if (!categoryNewsList) return;
+
+    showSkeleton(categoryNewsList);
 
     const params = new URLSearchParams(window.location.search);
     const selectedCategory = params.get("category");
@@ -338,8 +396,7 @@ async function renderCategoryNews() {
     }
 
     if (!selectedCategory) {
-        categoryNewsList.innerHTML =
-            "<p>اختاري أحد الأقسام بالأعلى لعرض أخباره.</p>";
+        showState(categoryNewsList, "🧭", "اختاري أحد الأقسام بالأعلى لعرض أخباره.");
         return;
     }
 
@@ -351,8 +408,7 @@ async function renderCategoryNews() {
         });
 
         if (filteredNews.length === 0) {
-            categoryNewsList.innerHTML =
-                "<p>لا توجد أخبار في هذا القسم حاليًا.</p>";
+            showState(categoryNewsList, "📰", "لا توجد أخبار في هذا القسم حاليًا.");
             return;
         }
 
@@ -361,7 +417,7 @@ async function renderCategoryNews() {
         }).join("");
     } catch (error) {
         console.error(error);
-        categoryNewsList.innerHTML = "<p>تعذّر تحميل الأخبار، حاولي مرة ثانية.</p>";
+        showState(categoryNewsList, "⚠️", "تعذّر تحميل الأخبار، حاولي مرة ثانية.");
     }
 }
 
@@ -371,11 +427,13 @@ async function renderArticleDetails() {
 
     if (!articleDetails) return;
 
+    showSkeleton(articleDetails, 1);
+
     const params = new URLSearchParams(window.location.search);
     const id = params.get("id");
 
     if (!id) {
-        articleDetails.innerHTML = "<p>عذرًا، الخبر غير موجود.</p>";
+        showState(articleDetails, "🔎", "عذرًا، الخبر غير موجود.");
         return;
     }
 
@@ -384,14 +442,14 @@ async function renderArticleDetails() {
         const snap = await fs.getDoc(fs.doc(db, "news", id));
 
         if (!snap.exists()) {
-            articleDetails.innerHTML = "<p>عذرًا، الخبر غير موجود.</p>";
+            showState(articleDetails, "🔎", "عذرًا، الخبر غير موجود.");
             return;
         }
 
         const news = snap.data();
 
         articleDetails.innerHTML = `
-            <div class="news-item">
+            <div class="news-item" style="view-transition-name: news-${escapeHTML(id)}">
                 ${news.image ? `
                     <img src="${escapeHTML(news.image)}" alt="صورة الخبر"
                     style="width:100%; max-width:600px; border-radius:10px;">
@@ -405,7 +463,7 @@ async function renderArticleDetails() {
         `;
     } catch (error) {
         console.error(error);
-        articleDetails.innerHTML = "<p>تعذّر تحميل الخبر.</p>";
+        showState(articleDetails, "⚠️", "تعذّر تحميل الخبر.");
     }
 }
 
