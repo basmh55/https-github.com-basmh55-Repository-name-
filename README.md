@@ -21,4 +21,6 @@ Description
 ## التقنيات
 HTML, CSS, JavaScript, Firebase
 
-
+## صور الموقع
+![الرئيسية](home.png)
+![لوحة التحكم](admin.png)
