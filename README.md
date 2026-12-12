@@ -22,5 +22,5 @@ https://basmh55.github.io/https-github.com-basmh55-Repository-name-/
 HTML, CSS, JavaScript, Firebase
 
 ## صور الموقع
-![الرئيسية](home.png)
-![لوحة التحكم](admin.png)
+![الرئيسية](home.png)https://photos.app.goo.gl/U6azC3C6gUaZorpL7
+![لوحة التحكم](admin.png)https://photos.app.goo.gl/VcZmNuAzgT1yf9HF7
