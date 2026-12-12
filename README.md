@@ -9,7 +9,7 @@ Description
 موقع أخبار عربي بتصميم عصري، فيه لوحة تحكم لإضافة الأخبار وتسجيل دخول للأدمن.
 
 🔗
-:** https://basmh55.github.io/اسم-المستودع
+https://basmh55.github.io/https-github.com-basmh55-Repository-name-/
 
 ## المميزات
 - عرض الأخبار حسب التصنيف
