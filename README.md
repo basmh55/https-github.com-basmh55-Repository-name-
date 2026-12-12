@@ -22,5 +22,5 @@ Description
 HTML, CSS, JavaScript, Firebase
 
 ## صور الموقع
-![الرئيسية](screenshots/home.png)
-![لوحة التحكم](screenshots/admin.png)
+![الرئيسية](https://photos.app.goo.gl/U6azC3C6gUaZorpL7/home.png)
+![لوحة التحكم](https://photos.app.goo.gl/VcZmNuAzgT1yf9HF7/admin.png)
